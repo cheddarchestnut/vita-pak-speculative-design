@@ -80,7 +80,6 @@ export default function ProductVisual({ compact = false }) {
 
   return (
     <div className={`product-stage ${compact ? "compact" : ""}`}>
-      {/* Replace this SVG component with a product render/photo when final product art is available. */}
       <Visual />
     </div>
   );

@@ -2,11 +2,10 @@ import { useMemo, useState } from "react";
 import Card from "./components/Card";
 import CartDrawer from "./components/CartDrawer";
 import Hero from "./components/Hero";
+import InfoCard from "./components/InfoCard";
 import Navigation from "./components/Navigation";
 import PricingCard from "./components/PricingCard";
-import ProductCard from "./components/ProductCard";
 import Section from "./components/Section";
-import TestimonialCard from "./components/TestimonialCard";
 import ProductVisual, { PackageMarkSvg } from "./components/visuals/ProductVisual";
 import {
   benefits,
@@ -22,7 +21,7 @@ import {
   sustainability,
   system,
 } from "./data/siteContent";
-import { CircleDot, iconMap } from "./utils/iconMap";
+import { CircleDot, Quote, iconMap } from "./utils/iconMap";
 
 const CART_STORAGE_KEY = "vitaPakCart";
 
@@ -61,7 +60,7 @@ function saveCart(nextCart) {
   try {
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextCart));
   } catch {
-    // Cart state still works for the current session if storage is unavailable.
+    return;
   }
 }
 
@@ -155,7 +154,7 @@ function App() {
       <Section tone="dark" eyebrow={problems.eyebrow} title={problems.title}>
         <div className="three-grid">
           {problems.items.map(([title, description], index) => (
-            <ProductCard
+            <InfoCard
               key={title}
               dark
               index={`0${index + 1}`}
@@ -173,7 +172,7 @@ function App() {
           </Card>
           <div className="callout-grid">
             {capsule.callouts.map(([title, description]) => (
-              <ProductCard
+              <InfoCard
                 key={title}
                 icon={CircleDot}
                 iconSize={24}
@@ -189,7 +188,7 @@ function App() {
       <Section id="system" tone="dark" eyebrow={system.eyebrow} title={system.title}>
         <div className="four-grid">
           {system.items.map((item) => (
-            <ProductCard
+            <InfoCard
               key={item.title}
               icon={iconMap[item.icon]}
               title={item.title}
@@ -214,7 +213,7 @@ function App() {
       <Section tone="dark" eyebrow={benefits.eyebrow} title={benefits.title}>
         <div className="benefit-grid">
           {benefits.items.map((item) => (
-            <ProductCard
+            <InfoCard
               key={item.title}
               dark
               icon={iconMap[item.icon]}
@@ -239,7 +238,11 @@ function App() {
       <Section id="reports" tone="dark" eyebrow={reports.eyebrow} title={reports.title}>
         <div className="testimonial-grid">
           {reports.items.map(([quote, text]) => (
-            <TestimonialCard key={quote} quote={quote} text={text} />
+            <Card key={quote} className="dark-card">
+              <Quote className="mb-8 text-tangerine" strokeWidth={1.2} />
+              <h3 className="card-title">“{quote}”</h3>
+              <p className="small-copy mt-5">{text}</p>
+            </Card>
           ))}
         </div>
       </Section>

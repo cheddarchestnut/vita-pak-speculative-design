@@ -4,6 +4,8 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Base */
+
 :root {
   --color-midnight: #000000;
   --color-onyx: #212121;
@@ -105,6 +107,8 @@ body::after {
   color: var(--color-tangerine);
 }
 
+/* Navigation */
+
 .nav-brand,
 .nav-links a {
   color: var(--color-tangerine);
@@ -189,6 +193,8 @@ main > nav {
   line-height: 1.35;
 }
 
+/* Hero */
+
 .hero {
   position: relative;
   min-height: 100vh;
@@ -259,6 +265,8 @@ main > nav {
   gap: 22px;
 }
 
+/* Layout */
+
 .section-panel {
   position: relative;
   padding: clamp(96px, 14vw, 190px) var(--page-gutter);
@@ -290,6 +298,8 @@ main > nav {
   line-height: 1.17;
   text-transform: uppercase;
 }
+
+/* Cards */
 
 .ghost-button {
   display: inline-flex;
@@ -428,6 +438,8 @@ main > nav {
   letter-spacing: -0.03em;
 }
 
+/* Product visuals */
+
 .product-stage {
   position: relative;
   min-height: 520px;
@@ -535,6 +547,8 @@ main > nav {
   grid-template-columns: 1fr;
 }
 
+/* Pricing */
+
 .plan-name {
   margin: 26px 0 0;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -635,10 +649,11 @@ main > nav {
 
 .featured-plan .ghost-button,
 .featured-plan .plan-price,
-.featured-plan .plan-price span,
-.featured-plan .label {
+.featured-plan .plan-price span {
   color: var(--color-gallery);
 }
+
+/* Layout */
 
 .sustainability {
   width: min(100%, var(--content-width));
@@ -652,6 +667,8 @@ main > nav {
   display: grid;
   gap: 20px;
 }
+
+/* Product visuals */
 
 .package-mark-svg {
   display: block;
@@ -684,6 +701,8 @@ main > nav {
   background: var(--color-rose);
 }
 
+/* Footer */
+
 .footer-panel {
   display: grid;
   gap: 70px;
@@ -710,6 +729,8 @@ main > nav {
   font-size: 12px;
   line-height: 1.35;
 }
+
+/* Cart */
 
 .cart-scrim {
   position: fixed;
@@ -900,6 +921,8 @@ main > nav {
   font-size: 12px;
   line-height: 1.35;
 }
+
+/* Responsive */
 
 @media (min-width: 760px) {
   .nav-links {

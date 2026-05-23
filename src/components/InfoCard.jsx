@@ -1,6 +1,6 @@
 import Card from "./Card";
 
-export default function ProductCard({
+export default function InfoCard({
   title,
   description,
   icon: Icon,

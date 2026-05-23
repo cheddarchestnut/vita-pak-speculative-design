@@ -19,7 +19,6 @@ export const iconMap = {
   CircleDot,
   FlaskConical,
   Leaf,
-  Quote,
   RefreshCw,
   Sparkles,
   TimerReset,

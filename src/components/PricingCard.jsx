@@ -3,7 +3,7 @@ import Card from "./Card";
 import QuantitySelector from "./QuantitySelector";
 import { useState } from "react";
 
-export default function PricingCard({ plan, onAddToCart }) {
+export default function PricingCard({ addToCartLabel, plan, onAddToCart }) {
   const [quantity, setQuantity] = useState(1);
 
   return (
@@ -32,7 +32,7 @@ export default function PricingCard({ plan, onAddToCart }) {
             onAddToCart(plan, quantity);
           }}
         >
-          Add to Cart
+          {addToCartLabel}
         </Button>
       </div>
     </Card>

@@ -7,6 +7,7 @@ function formatWeeklyPrice(value) {
 
 export default function CartDrawer({
   cart,
+  copy,
   isOpen,
   onClose,
   onIncrease,
@@ -25,16 +26,16 @@ export default function CartDrawer({
       />
       <aside className={`cart-drawer ${isOpen ? "open" : ""}`} aria-hidden={!isOpen}>
         <div className="cart-drawer-header">
-          <h2>Cart</h2>
+          <h2>{copy.title}</h2>
           <button type="button" onClick={onClose} aria-label="Close cart">
-            Close
+            {copy.closeLabel}
           </button>
         </div>
 
         {cart.length === 0 ? (
           <div className="cart-empty">
-            <p>Your cart is empty.</p>
-            <span>Select a weekly plan to begin.</span>
+            <p>{copy.emptyTitle}</p>
+            <span>{copy.emptyText}</span>
           </div>
         ) : (
           <div className="cart-items">
@@ -57,7 +58,7 @@ export default function CartDrawer({
                   {formatWeeklyPrice(item.priceValue * item.quantity)}
                 </p>
                 <button type="button" className="cart-remove" onClick={() => onRemove(item.name)}>
-                  Remove
+                  {copy.removeLabel}
                 </button>
               </article>
             ))}
@@ -66,13 +67,13 @@ export default function CartDrawer({
 
         <div className="cart-drawer-footer">
           <div className="cart-total">
-            <span>Weekly total</span>
+            <span>{copy.totalLabel}</span>
             <strong>{formatWeeklyPrice(weeklyTotal)}</strong>
           </div>
           <Button as="button">
-            Proceed to Subscription Review
+            {copy.cta}
           </Button>
-          <p>Prototype only. No payment will be processed.</p>
+          <p>{copy.note}</p>
         </div>
       </aside>
     </>

@@ -1,3 +1,5 @@
+export const brand = "VITA-PAK™";
+
 export const navItems = ["Capsule", "System", "Plans", "Reports"];
 
 export const hero = {
@@ -79,6 +81,7 @@ export const benefits = {
 export const pricing = {
   eyebrow: "Membership Dining",
   title: "Plans for every size of appetite and household dependency.",
+  addToCartLabel: "Add to Cart",
   plans: [
     {
       name: "Individual",
@@ -139,8 +142,19 @@ export const sustainability = {
 };
 
 export const footer = {
-  brand: "VITA-PAK™",
+  brand,
   tagline: "A Complete Meal.",
   noteLabel: "Project Note",
   note: "VITA-PAK is a speculative design project inspired by real-world trends in nutritional supplements, subscription services, and premium packaging. The project imagines a future scenario in which eating becomes faster and more convenient, but also less human. Through the format of a product website, it explores what might be lost when everyday needs are over-optimized.",
+};
+
+export const cart = {
+  title: "Cart",
+  closeLabel: "Close",
+  removeLabel: "Remove",
+  emptyTitle: "Your cart is empty.",
+  emptyText: "Select a weekly plan to begin.",
+  totalLabel: "Weekly total",
+  cta: "Proceed to Subscription Review",
+  note: "Prototype only. No payment will be processed.",
 };

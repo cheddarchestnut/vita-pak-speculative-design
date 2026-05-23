@@ -9,6 +9,8 @@ import Section from "./components/Section";
 import ProductVisual, { PackageMarkSvg } from "./components/visuals/ProductVisual";
 import {
   benefits,
+  brand,
+  cart as cartCopy,
   capsule,
   footer,
   hero,
@@ -128,6 +130,8 @@ function App() {
   return (
     <main>
       <Navigation
+        brand={brand}
+        cartLabel={cartCopy.title}
         items={navItems}
         cartCount={cartCount}
         onCartClick={() => setIsCartOpen(true)}
@@ -230,7 +234,12 @@ function App() {
       <Section id="plans" eyebrow={pricing.eyebrow} title={pricing.title}>
         <div className="plan-grid">
           {pricing.plans.map((plan) => (
-            <PricingCard key={plan.name} plan={plan} onAddToCart={addToCart} />
+            <PricingCard
+              key={plan.name}
+              addToCartLabel={pricing.addToCartLabel}
+              plan={plan}
+              onAddToCart={addToCart}
+            />
           ))}
         </div>
       </Section>
@@ -275,6 +284,7 @@ function App() {
 
       <CartDrawer
         cart={cart}
+        copy={cartCopy}
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         onIncrease={increaseCartItem}

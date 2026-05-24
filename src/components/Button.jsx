@@ -7,6 +7,7 @@ export default function Button({
   onClick,
   as = "link",
   type = "button",
+  disabled = false,
 }) {
   const className = `ghost-button ${variant}`;
   const content = (
@@ -18,7 +19,7 @@ export default function Button({
 
   if (as === "button") {
     return (
-      <button className={className} type={type} onClick={onClick}>
+      <button className={className} type={type} onClick={onClick} disabled={disabled}>
         {content}
       </button>
     );

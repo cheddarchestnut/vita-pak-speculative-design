@@ -2,6 +2,9 @@ import { useId } from "react";
 
 function CapsulePlateSvg({ className = "" }) {
   const capsuleShapeId = useId().replace(/:/g, "");
+  const tomatoGradientId = `${capsuleShapeId}Tomato`;
+  const creamGradientId = `${capsuleShapeId}Cream`;
+  const custardGradientId = `${capsuleShapeId}Custard`;
 
   return (
     <svg
@@ -10,6 +13,22 @@ function CapsulePlateSvg({ className = "" }) {
       role="img"
       aria-label="VITA-PAK capsule on an elegant plate"
     >
+      <defs>
+        <linearGradient id={tomatoGradientId} x1="110" y1="156" x2="310" y2="310" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--capsule-tomato-light)" />
+          <stop offset="0.58" stopColor="var(--capsule-tomato)" />
+          <stop offset="1" stopColor="var(--capsule-paprika)" />
+        </linearGradient>
+        <linearGradient id={creamGradientId} x1="326" y1="149" x2="532" y2="308" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--capsule-vanilla)" />
+          <stop offset="0.58" stopColor="var(--capsule-cream)" />
+          <stop offset="1" stopColor="var(--capsule-biscuit)" />
+        </linearGradient>
+        <linearGradient id={custardGradientId} x1="312" y1="149" x2="330" y2="317" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--capsule-custard)" />
+          <stop offset="1" stopColor="var(--capsule-caramel)" />
+        </linearGradient>
+      </defs>
       <g className="svg-orbits">
         <ellipse cx="320" cy="225" rx="258" ry="82" transform="rotate(-18 320 225)" />
         <ellipse cx="320" cy="225" rx="258" ry="82" transform="rotate(18 320 225)" />
@@ -24,9 +43,11 @@ function CapsulePlateSvg({ className = "" }) {
         </clipPath>
         <rect x="110" y="149" width="420" height="168" rx="84" />
         <g clipPath={`url(#${capsuleShapeId})`}>
-          <rect x="110" y="149" width="202" height="168" className="svg-capsule-accent" />
-          <rect x="312" y="149" width="18" height="168" className="svg-capsule-band" />
-          <rect x="330" y="149" width="200" height="168" className="svg-capsule-dark" />
+          <rect x="110" y="149" width="202" height="168" fill={`url(#${tomatoGradientId})`} />
+          <rect x="312" y="149" width="18" height="168" fill={`url(#${custardGradientId})`} />
+          <rect x="330" y="149" width="200" height="168" fill={`url(#${creamGradientId})`} />
+          <path className="svg-capsule-gloss" d="M151 184C206 163 268 169 315 183" />
+          <path className="svg-capsule-gloss" d="M368 176C414 158 476 159 509 183" />
         </g>
         <text x="320" y="242" textAnchor="middle">
           VITA-PAK
@@ -50,10 +71,6 @@ function CapsulePlateSvg({ className = "" }) {
   );
 }
 
-function CapsuleLineupSvg({ className = "" }) {
-  return <CapsulePlateSvg className={`capsule-lineup-svg ${className}`} />;
-}
-
 export function PackageMarkSvg({ label, variant = "plain" }) {
   const words = label.split(" ");
 
@@ -75,12 +92,10 @@ export function PackageMarkSvg({ label, variant = "plain" }) {
   );
 }
 
-export default function ProductVisual({ compact = false }) {
-  const Visual = compact ? CapsuleLineupSvg : CapsulePlateSvg;
-
+export default function ProductVisual() {
   return (
-    <div className={`product-stage ${compact ? "compact" : ""}`}>
-      <Visual />
+    <div className="product-stage">
+      <CapsulePlateSvg />
     </div>
   );
 }

@@ -1,31 +1,31 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "./components/Card";
 import CartDrawer from "./components/CartDrawer";
+import Button from "./components/Button";
 import Hero from "./components/Hero";
 import InfoCard from "./components/InfoCard";
 import Navigation from "./components/Navigation";
+import PackagingReturn from "./components/PackagingReturn";
 import PricingCard from "./components/PricingCard";
 import Section from "./components/Section";
 import ProductVisual, { PackageMarkSvg } from "./components/visuals/ProductVisual";
 import {
-  benefits,
+  boutique,
   brand,
   cart as cartCopy,
   capsule,
   footer,
   hero,
   navItems,
+  packagingReturn,
   pricing,
-  problems,
   product,
-  reports,
-  steps,
   sustainability,
-  system,
 } from "./data/siteContent";
-import { CircleDot, Quote, iconMap } from "./utils/iconMap";
 
 const CART_STORAGE_KEY = "vitaPakCart";
+const NEST_POINTS_STORAGE_KEY = "vitaPakNestPoints";
+const COLLECTOR_UNLOCK_VALUE = 500;
 
 function parsePrice(price) {
   return Number(price.replace(/[^0-9.]/g, ""));
@@ -66,14 +66,90 @@ function saveCart(nextCart) {
   }
 }
 
+function readSavedNestPoints() {
+  if (typeof window === "undefined") return 0;
+
+  try {
+    const savedPoints = window.localStorage.getItem(NEST_POINTS_STORAGE_KEY);
+    const parsedPoints = Number(savedPoints);
+    return Number.isFinite(parsedPoints) && parsedPoints >= 0 ? parsedPoints : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveNestPoints(nextPoints) {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.setItem(NEST_POINTS_STORAGE_KEY, String(nextPoints));
+  } catch {
+    return;
+  }
+}
+
+function readCurrentPage() {
+  if (typeof window === "undefined") return "home";
+  return window.location.hash === "#return" ? "return" : "home";
+}
+
 function App() {
+  const [currentPage, setCurrentPage] = useState(readCurrentPage);
   const [cart, setCart] = useState(readSavedCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [nestPoints, setNestPoints] = useState(readSavedNestPoints);
+  const [returnLogged, setReturnLogged] = useState(false);
+  const [showCollectorCelebration, setShowCollectorCelebration] = useState(false);
+  const wasCollectorUnlocked = useRef(null);
 
   const cartCount = useMemo(
     () => cart.reduce((total, item) => total + item.quantity, 0),
     [cart]
   );
+
+  const cartValue = useMemo(
+    () => cart.reduce((total, item) => total + item.priceValue * item.quantity, 0),
+    [cart]
+  );
+
+  const isCollectorUnlocked = cartValue >= COLLECTOR_UNLOCK_VALUE;
+
+  useEffect(() => {
+    if (wasCollectorUnlocked.current === null) {
+      wasCollectorUnlocked.current = isCollectorUnlocked;
+      return;
+    }
+
+    if (!wasCollectorUnlocked.current && isCollectorUnlocked) {
+      setShowCollectorCelebration(true);
+      wasCollectorUnlocked.current = true;
+      const celebrationTimer = window.setTimeout(() => {
+        setShowCollectorCelebration(false);
+      }, 2800);
+
+      return () => window.clearTimeout(celebrationTimer);
+    }
+
+    if (!isCollectorUnlocked) {
+      setShowCollectorCelebration(false);
+    }
+
+    wasCollectorUnlocked.current = isCollectorUnlocked;
+  }, [isCollectorUnlocked]);
+
+  useEffect(() => {
+    function handleHashChange() {
+      setCurrentPage(readCurrentPage());
+      if (window.location.hash === "#home") {
+        window.requestAnimationFrame(() => {
+          document.getElementById("home")?.scrollIntoView();
+        });
+      }
+    }
+
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
 
   function updateCart(getNextCart) {
     setCart((currentCart) => {
@@ -127,15 +203,57 @@ function App() {
     updateCart((currentCart) => currentCart.filter((item) => item.name !== planName));
   }
 
+  function logPackagingReturn() {
+    if (returnLogged) return;
+
+    setNestPoints((currentPoints) => {
+      const nextPoints = currentPoints + 120;
+      saveNestPoints(nextPoints);
+      return nextPoints;
+    });
+    setReturnLogged(true);
+  }
+
+  const sharedNavigation = (
+    <Navigation
+      brand={brand}
+      cartLabel={cartCopy.title}
+      items={navItems}
+      cartCount={cartCount}
+      onCartClick={() => setIsCartOpen(true)}
+    />
+  );
+
+  const sharedCart = (
+    <CartDrawer
+      cart={cart}
+      copy={cartCopy}
+      isOpen={isCartOpen}
+      onClose={() => setIsCartOpen(false)}
+      onIncrease={increaseCartItem}
+      onDecrease={decreaseCartItem}
+      onRemove={removeCartItem}
+    />
+  );
+
+  if (currentPage === "return") {
+    return (
+      <main>
+        {sharedNavigation}
+        <PackagingReturn
+          content={packagingReturn}
+          nestPoints={nestPoints}
+          onLogReturn={logPackagingReturn}
+          returnLogged={returnLogged}
+        />
+        {sharedCart}
+      </main>
+    );
+  }
+
   return (
     <main>
-      <Navigation
-        brand={brand}
-        cartLabel={cartCopy.title}
-        items={navItems}
-        cartCount={cartCount}
-        onCartClick={() => setIsCartOpen(true)}
-      />
+      {sharedNavigation}
       <Hero content={hero} />
 
       <Section id="product" eyebrow={product.eyebrow} title={product.title}>
@@ -155,83 +273,42 @@ function App() {
         </div>
       </Section>
 
-      <Section tone="dark" eyebrow={problems.eyebrow} title={problems.title}>
-        <div className="three-grid">
-          {problems.items.map(([title, description], index) => (
-            <InfoCard
-              key={title}
-              dark
-              index={`0${index + 1}`}
-              title={title}
-              description={description}
-            />
-          ))}
-        </div>
-      </Section>
-
-      <Section id="capsule" eyebrow={capsule.eyebrow} title={capsule.title}>
-        <div className="capsule-grid">
-          <Card className="rose-card">
-            <ProductVisual compact />
-          </Card>
-          <div className="callout-grid">
-            {capsule.callouts.map(([title, description]) => (
-              <InfoCard
-                key={title}
-                icon={CircleDot}
-                iconSize={24}
-                iconStrokeWidth={1.4}
-                title={title}
-                description={description}
-              />
+      <Section eyebrow={boutique.eyebrow} title={boutique.title}>
+        <div className="boutique-grid">
+          <p className="lead-copy">{boutique.lead}</p>
+          <div className="capsule-menu" aria-label="Capsule flavor selection">
+            {boutique.items.map(([name, meal], index) => (
+              <article className={`capsule-tile tone-${index % 3}`} key={name}>
+                <div className="capsule-pill" />
+                <span>{meal}</span>
+                <h3>{name}</h3>
+              </article>
             ))}
           </div>
         </div>
       </Section>
 
-      <Section id="system" tone="dark" eyebrow={system.eyebrow} title={system.title}>
-        <div className="four-grid">
-          {system.items.map((item) => (
-            <InfoCard
-              key={item.title}
-              icon={iconMap[item.icon]}
-              title={item.title}
-              description={item.description}
-            />
-          ))}
-        </div>
-      </Section>
-
-      <Section eyebrow={steps.eyebrow} title={steps.title}>
-        <div className="steps">
-          {steps.items.map(([number, title, description]) => (
-            <Card key={title} className="step-card">
-              <span>{number}</span>
-              <h3 className="card-title">{title}</h3>
-              <p className="small-copy">{description}</p>
-            </Card>
-          ))}
-        </div>
-      </Section>
-
-      <Section tone="dark" eyebrow={benefits.eyebrow} title={benefits.title}>
-        <div className="benefit-grid">
-          {benefits.items.map((item) => (
-            <InfoCard
-              key={item.title}
-              dark
-              icon={iconMap[item.icon]}
-              iconClassName="mb-7 text-tangerine"
-              iconSize={24}
-              iconStrokeWidth={1.3}
-              title={item.title}
-              description={item.description}
-            />
+      <Section id="capsule" eyebrow={capsule.eyebrow} title={capsule.title}>
+        <div className="callout-grid capsule-callouts">
+          {capsule.callouts.map(([title, description]) => (
+            <InfoCard key={title} title={title} description={description} />
           ))}
         </div>
       </Section>
 
       <Section id="plans" eyebrow={pricing.eyebrow} title={pricing.title}>
+        <div className={`collector-unlock-note ${isCollectorUnlocked ? "unlocked" : ""}`}>
+          <span>
+            {isCollectorUnlocked ? packagingReturn.unlockedBadge : packagingReturn.lockedBadge}
+          </span>
+        </div>
+        {showCollectorCelebration && (
+          <div className="collector-confetti" aria-hidden="true">
+            {Array.from({ length: 28 }, (_, index) => (
+              <i key={index} />
+            ))}
+          </div>
+        )}
         <div className="plan-grid">
           {pricing.plans.map((plan) => (
             <PricingCard
@@ -242,16 +319,12 @@ function App() {
             />
           ))}
         </div>
-      </Section>
-
-      <Section id="reports" tone="dark" eyebrow={reports.eyebrow} title={reports.title}>
-        <div className="testimonial-grid">
-          {reports.items.map(([quote, text]) => (
-            <Card key={quote} className="dark-card">
-              <Quote className="mb-8 text-tangerine" strokeWidth={1.2} />
-              <h3 className="card-title">“{quote}”</h3>
-              <p className="small-copy mt-5">{text}</p>
-            </Card>
+        <div className="plan-service-grid">
+          {pricing.serviceNotes.map(([title, text]) => (
+            <div className="plan-service-item" key={title}>
+              <span>{title}</span>
+              <p>{text}</p>
+            </div>
           ))}
         </div>
       </Section>
@@ -271,6 +344,14 @@ function App() {
         </div>
       </Section>
 
+      <Section eyebrow={packagingReturn.eyebrow} title={packagingReturn.teaserTitle}>
+        <div className="return-teaser">
+          <p className="small-copy">{packagingReturn.teaserCopy}</p>
+          <span>{packagingReturn.balanceLabel}: {nestPoints}</span>
+          <Button href="#return">{packagingReturn.teaserButton}</Button>
+        </div>
+      </Section>
+
       <footer id="footer" className="footer-panel">
         <div>
           <h2>{footer.brand}</h2>
@@ -282,15 +363,7 @@ function App() {
         </div>
       </footer>
 
-      <CartDrawer
-        cart={cart}
-        copy={cartCopy}
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        onIncrease={increaseCartItem}
-        onDecrease={decreaseCartItem}
-        onRemove={removeCartItem}
-      />
+      {sharedCart}
     </main>
   );
 }
